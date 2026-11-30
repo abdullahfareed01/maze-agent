@@ -18,7 +18,6 @@ performs it. In this project the one tool is `open_webpage(url)`.
   manual calls into one loop.
 - [`agent_tools.ipynb`](agent_tools.ipynb) is the cleaned, 12-cell walkthrough
   of the setup and agent loop. Running all cells starts a live maze run.
-- `output/` contains the verified run report and map image.
 
 ## Main architecture
 
@@ -92,28 +91,8 @@ In [`simple_maze_agent.py`](simple_maze_agent.py):
 
 The script requires the `openai`, `requests`, and `python-dotenv` packages and
 an `OPENROUTER_API_KEY` value in the environment or a local `.env` file. Set
-`MAZE_MODEL` to change the model. The script was run successfully against the
-live maze; the verified results are recorded below.
-
-## Verified run
-
-I ran `simple_maze_agent.py` against the live maze. It reached Room 35 and
-returned this secret message:
-
-> Welcome to the start of the course! Prepare for 3 intensive weeks ahead.
-
-The recorded page-call sequence was: homepage, then
-`1 → 14 → 62 → 39 → 71 → 39 → 62 → 48 → 83 → 25 → 35`.
-That is 12 successful webpage calls including the homepage, 11 room-page
-visits, and 9 unique rooms. The model reported 29,998 total tokens across the
-run. Room 71 was a dead end, and the run saw but did not explore branches 27
-and 56. The exit and secret message match the saved report.
-
-The initial notebook draft reported inconsistent call counts and did not
-include the backtracking pages in its visit history. The saved report in
-`output/final_maze_report.md` now reflects the verified run: 12 successful
-webpage calls including the homepage, 11 room-page visits, and the full route
-`1 → 14 → 62 → 39 → 71 → 39 → 62 → 48 → 83 → 25 → 35`.
+`MAZE_MODEL` to change the model. A live run's results depend on the maze and
+model responses at run time.
 
 ## Limitations and next improvements
 

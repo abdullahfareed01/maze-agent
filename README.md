@@ -43,8 +43,6 @@ python simple_maze_agent.py
   Markdown run report.
 - `simple_maze_agent.py`: compact terminal version of the tool-calling loop.
 - `MAZE_AGENT_GUIDE.md`: notebook walkthrough and mentor-friendly explanation.
-- `output/final_maze_report.md`: verified results from a live run.
-- `output/maze_map.png`: map of the discovered maze connections.
 - `.env.example`: environment-variable template. Keep `.env` private.
 
 ## Architecture
