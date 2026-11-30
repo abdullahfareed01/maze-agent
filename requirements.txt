@@ -1,6 +1,4 @@
 openai
 requests
 python-dotenv
-import-ipynb
-networkx
-matplotlib
+jupyter

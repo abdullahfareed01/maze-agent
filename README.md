@@ -1,45 +1,60 @@
 # Autonomous Maze Exploration Agent
 
-## Project Overview
+An AI agent explores the maze at <https://maze.edwarddonner.com/> using an
+OpenRouter chat model and a Python webpage tool. The model chooses each door;
+Python validates and opens the requested maze page, then returns its contents
+to the model.
 
-This project implements an autonomous maze-exploring agent using an LLM and Python tool calling.
+## Run the notebook
 
-The agent explores a maze hosted at:
-https://maze.edwarddonner.com/
+1. Install Python 3.10 or later.
+2. Create and activate a virtual environment:
 
-Its objective is to discover room connections, handle dead ends, find the exit, and retrieve the secret message.
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
 
-## How It Works
+3. Install dependencies and create your local key file:
 
-1. Python provides a webpage-opening function.
-2. The function is exposed to the language model through a JSON tool schema.
-3. The language model decides which room to explore next.
-4. Python executes the requested webpage calls.
-5. The webpage results are returned to the model.
-6. The process continues until the exit is found.
-7. The agent generates a final exploration report.
+   ```powershell
+   pip install -r requirements.txt
+   Copy-Item .env.example .env
+   ```
 
-## Technologies Used
+4. Put your OpenRouter key in `.env` as `OPENROUTER_API_KEY=...`.
+5. Open `agent_tools.ipynb` in Jupyter or VS Code and choose the virtual
+   environment kernel. Run all cells from top to bottom.
 
-- Python
-- OpenAI-compatible API
-- OpenRouter
-- NVIDIA Nemotron model
-- Requests
-- python-dotenv
-- import-ipynb
-- NetworkX
-- Matplotlib
-- Jupyter Notebook
+The last cell starts the live exploration. The notebook displays each room,
+the visit path and observed map, then a final Markdown report with repeated
+rooms, page-call and token counts, and the model's final answer. Live runs use
+OpenRouter API credits.
 
-## Project Structure
+To run the same agent from a terminal instead, use:
+
+```powershell
+python simple_maze_agent.py
+```
+
+## Project files
+
+- `agent_tools.ipynb`: explained agent, tool schema, exploration loop, and
+  Markdown run report.
+- `simple_maze_agent.py`: compact terminal version of the tool-calling loop.
+- `MAZE_AGENT_GUIDE.md`: notebook walkthrough and mentor-friendly explanation.
+- `output/final_maze_report.md`: verified results from a live run.
+- `output/maze_map.png`: map of the discovered maze connections.
+- `.env.example`: environment-variable template. Keep `.env` private.
+
+## Architecture
 
 ```text
-maze_agent/
-├── agent_tools.ipynb
-├── maze_agent.ipynb
-├── maze_map.ipynb
-├── requirements.txt
-├── README.md
-├── .gitignore
-└── .env (local only, not committed)
+Prompt and conversation → model chooses a maze URL → Python fetches page
+         ↑                                               ↓
+         └────────── page result added as tool message ──┘
+```
+
+The loop ends when the model stops requesting the webpage tool or reaches the
+fixed call limit. Python records visits, repeated rooms, discovered links, and
+token usage; it does not choose which door to explore.

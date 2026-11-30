@@ -18,10 +18,7 @@ performs it. In this project the one tool is `open_webpage(url)`.
   manual calls into one loop.
 - [`agent_tools.ipynb`](agent_tools.ipynb) is the cleaned, 12-cell walkthrough
   of the setup and agent loop. Running all cells starts a live maze run.
-- [`maze_agent.ipynb`](maze_agent.ipynb) is a small early prototype. Its main
-  useful parts are the webpage fetch function and the first page inspection.
-- [`maze_map.ipynb`](maze_map.ipynb) has no cells; it is an empty notebook.
-- `output/` contains a saved report, run log, and map image from a prior run.
+- `output/` contains the verified run report and map image.
 
 ## Main architecture
 
@@ -79,11 +76,6 @@ The notebook has 12 cells, in this order:
 | 10–11 | Explain and start the live maze run. |
 | 12 | Summarizes the architecture and its current limitation. |
 
-Additional notebook detail: `maze_agent.ipynb` has seven cells. Cells 0–1
-install/check OpenAI and Requests, cells 2–3 fetch and display the homepage,
-cell 4 defines `open_webpage`, cell 5 tests it, and cell 6 is blank.
-`maze_map.ipynb` has zero cells.
-
 ## Simplified code walkthrough
 
 In [`simple_maze_agent.py`](simple_maze_agent.py):
@@ -117,31 +109,17 @@ visits, and 9 unique rooms. The model reported 29,998 total tokens across the
 run. Room 71 was a dead end, and the run saw but did not explore branches 27
 and 56. The exit and secret message match the saved report.
 
-## What the saved report says
-
-The saved report says the exit was Room 35, the secret message was “Welcome to
-the start of the course! Prepare for 3 intensive weeks ahead,” and the route
-including backtracking was `1 → 14 → 62 → 39 → 71 → 39 → 62 → 48 → 83 → 25 → 35`.
-It lists nine unique rooms visited and two discovered but unexplored branches:
-Rooms 27 and 56.
-
-The saved report and live run give the same message and room sequence, but
-their call counts differ. The notebook's saved report says 10 webpage calls
-and 9 room-page visits, while the verified run made 12 calls including the
-homepage and 11 room-page visits (with backtracking). The notebook also
-corrects a reported `71 → 62` shortcut to the physically valid
-`71 → 39 → 62`. Use the captured URL history for call counts, and keep
-physical movement and webpage requests as separate metrics.
+The initial notebook draft reported inconsistent call counts and did not
+include the backtracking pages in its visit history. The saved report in
+`output/final_maze_report.md` now reflects the verified run: 12 successful
+webpage calls including the homepage, 11 room-page visits, and the full route
+`1 → 14 → 62 → 39 → 71 → 39 → 62 → 48 → 83 → 25 → 35`.
 
 ## Limitations and next improvements
 
-- Keep `visited_rooms`, `room_connections`, `unexplored_exits`, and the current
-  route in Python data structures. Do not rely only on model memory.
-- Validate every requested URL against the exact maze domain and expected path.
-- Handle tool errors and malformed model arguments with clear retry/stop rules.
-- Build the report from captured run data rather than hard-coded route and
-  secret-message values.
-- Avoid duplicate dependency-install cells and repeated manual calls; install
-  packages once from `requirements.txt`.
-- The tool schema should ideally expose structured room/navigation actions or
-  a narrower page identifier, rather than allowing an arbitrary URL string.
+- The map parser reads numbered destinations from webpage links; it depends on
+  the maze keeping those destinations in ordinary anchor URLs.
+- The notebook builds its report from captured page history and API usage.
+- The model still chooses its route from the conversation. A future version
+  could compare its choices against a structured graph to reduce unnecessary
+  exploration while keeping the model in control of each move.

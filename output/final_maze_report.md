@@ -1,50 +1,48 @@
 # Final Maze Exploration Report
 
-## 1. Secret Message
+## Result
 
-> Welcome to the start of the course! Prepare for 3 intensive weeks ahead.
+- **Exit found:** Room 35
+- **Secret message:** “Welcome to the start of the course! Prepare for 3 intensive weeks ahead.”
+- **Maze homepage:** <https://maze.edwarddonner.com/>
 
-## 2. Autonomous Agent Results
+## Recorded run
 
-| Metric | Result |
-| :--- | ---: |
-| Exit detected | True |
-| Final model response received | True |
-| Webpage calls | 10 |
-| Room-page visits | 9 |
-| Unique rooms visited | 9 |
-| Total tokens used | 29,046 |
-| Maximum allowed calls | 30 |
+- **Successful webpage calls:** 12, including the homepage
+- **Room-page visits:** 11, including revisits
+- **Unique rooms visited:** 9
+- **Tokens reported by the API:** 29,998
+- **Maximum tool calls:** 30
 
-## 3. Actual Webpage Visit History
+### Room visit path
 
-1 → 14 → 62 → 39 → 71 → 48 → 83 → 25 → 35
+`1 → 14 → 62 → 39 → 71 → 39 → 62 → 48 → 83 → 25 → 35`
 
-## 4. Physical Route Including Backtracking
+The route includes backtracking from Room 71 through Rooms 39 and 62. Rooms
+39 and 62 were each visited twice. The agent reached the exit without exploring
+the branches to Rooms 27 and 56.
 
-1 → 14 → 62 → 39 → 71 → 39 → 62 → 48 → 83 → 25 → 35
+## Discovered connections
 
-## 5. Unique Rooms Visited
+```text
+Room 1:  North → 14; East → 27 (not visited)
+Room 14: South → 1; North → 62
+Room 62: South → 14; North → 39; East → 48
+Room 39: South → 62; East → 71
+Room 71: West → 39 (dead end)
+Room 48: West → 62; East → 83
+Room 83: West → 48; North → 25; East → 56 (not visited)
+Room 25: South → 83; East → 35
+Room 35: Exit
+```
 
-1, 14, 25, 35, 39, 48, 62, 71, 83
+![Map of the discovered maze connections](maze_map.png)
 
-## 6. Dead End
+## Reflection
 
-Room 71 was a dead end. The agent identified the dead end and used the known connection back toward Room 39.
-
-## 7. Unexplored Connections
-
-- Room 27, discovered from Room 1.
-- Room 56, discovered from Room 83.
-
-## 8. Reflection
-
-The agent successfully explored the maze using an autonomous tool-calling loop. The language model decided which room to explore next, while Python executed webpage requests and returned the results.
-
-The agent handled a dead end and continued exploring until it found the exit and secret message.
-
-One limitation is that the model maintained much of the maze map and backtracking information in its conversation rather than in a dedicated Python graph. A future improvement would be to store rooms, connections, and visited states in structured Python data.
-
-## 9. Conclusion
-
-The autonomous agent successfully found the maze exit, retrieved the secret message, and produced room-by-room exploration reports.
+The agent revisited Rooms 39 and 62 while backtracking from the dead end at
+Room 71. Those repeats were part of returning to a known junction, rather than
+evidence by themselves that it was lost. A Python visit log makes repeats
+visible, and the fixed tool-call limit prevents endless exploration. The
+notebook asks the model to report each room and its current map, while Python
+records the route, connections, call count, and token usage.
